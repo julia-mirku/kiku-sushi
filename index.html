@@ -1014,6 +1014,11 @@ const REV=[
  {n:"Jana",t:"vor 3 Monaten",q:"Vegi-Optionen, die nicht nach Notlösung schmecken. Die Gyoza sind ein Muss."},
  {n:"Luca",t:"vor 4 Monaten",q:"Gemütlich, freundlich, fair. Für Geburtstage reservieren wir nur noch hier."}
 ];
+/* 25., 26.12., 1. und 2.1.: Zeiten auf Anfrage; 24. und 31.12. gewohnte Zeiten */
+var JRZ=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'}));
+function JRA(k){var x=new Date(JRZ.getFullYear(),JRZ.getMonth(),JRZ.getDate()+k);return ['12.25','12.26','1.1','1.2'].indexOf((x.getMonth()+1)+'.'+x.getDate())>=0}
+function JRD(d){return JRA((d-JRZ.getDay()+7)%7)}
+var JRF=JRZ.getMonth()===11&&JRZ.getDate()>17||JRZ.getMonth()===0&&JRZ.getDate()<3;
 const DAYS=[["So","Sonntag",null],["Mo","Montag",null],["Di","Dienstag","11:30–14:00 · 17:30–22:00"],["Mi","Mittwoch","11:30–14:00 · 17:30–22:00"],["Do","Donnerstag","11:30–14:00 · 17:30–22:30"],["Fr","Freitag","11:30–14:00 · 17:30–23:00"],["Sa","Samstag","17:00–23:00"]];
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1220,14 +1225,14 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.ta
   ord.forEach(i=>{ const h=DAYS[i][2]||"Geschlossen", last=g[g.length-1]; if(last&&last.h===h&&(h!=="Geschlossen"||true)) last.d.push(DAYS[i][0]); else g.push({h,d:[DAYS[i][0]]}); });
   const cl=g.filter(x=>x.h==="Geschlossen").flatMap(x=>x.d), op=g.filter(x=>x.h!=="Geschlossen");
   const lab=d=>d.length>1?d[0]+"–"+d[d.length-1]:d[0];
-  ul.innerHTML=op.map(x=>`<li><b>${lab(x.d)}</b><span>${x.h}</span></li>`).join("")+(cl.length?`<li><b>${cl.join(" & ")}</b><span>Geschlossen</span></li>`:"");
+  ul.innerHTML=op.map(x=>`<li><b>${lab(x.d)}</b><span>${x.h}</span></li>`).join("")+(cl.length?`<li><b>${cl.join(" & ")}</b><span>Geschlossen</span></li>`:"")+(JRF?"<li><b>25./26.12., 1./2.1.</b><span>Zeiten auf Anfrage</span></li>":"");
 })();
 
 
 (function(){ const h2=$("#gruss"); if(!h2) return;
   const z=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Zurich"})), wd=z.getDay(), now=z.getHours()*60+z.getMinutes();
   const mins=t=>{ const [a,b]=t.split(":"); return +a*60+ +b; };
-  const sess=i=>(DAYS[i][2]||"").split(" · ").filter(Boolean).map(x=>x.split("–").map(mins));
+  const sess=i=>(!JRD(i)&&DAYS[i][2]||"").split(" · ").filter(Boolean).map(x=>x.split("–").map(mins));
   const today=sess(wd), tomorrow=sess((wd+1)%7); let w="bald?";
   if(today.length){ const first=today[0][0], end=today[today.length-1][1], eve=today.find(x=>x[0]>=16*60)||today[today.length-1];
     if(now<first && first<15*60) w="heute Mittag?";
@@ -1268,7 +1273,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.ta
 (function(){ const box=$("#days"); const today=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Zurich"})).getDay();
   const order=[1,2,3,4,5,6,0];
   box.innerHTML=order.map(i=>`<button class="day${DAYS[i][2]?"":" closed"}" data-i="${i}" aria-pressed="${i===today}">${DAYS[i][0]}</button>`).join("");
-  const show=i=>{ $("#dn").textContent=(i===today?"Heute · ":"")+DAYS[i][1]; $("#hh").textContent=DAYS[i][2]||"Geschlossen"; };
+  const show=i=>{ $("#dn").textContent=(i===today?"Heute · ":"")+DAYS[i][1]; $("#hh").textContent=DAYS[i][2]&&JRD(i)?"Zeiten auf Anfrage":DAYS[i][2]||"Geschlossen"; };
   box.addEventListener("click",e=>{ const b=e.target.closest(".day"); if(!b) return; $$(".day").forEach(d=>d.setAttribute("aria-pressed",d===b)); show(+b.dataset.i); });
   show(today);
 })();
@@ -1326,7 +1331,7 @@ $$(".reveal,#moved").forEach(el=>io.observe(el));
 "Route in Google Maps":"Directions in Google Maps","Musterentwurf · fiktive Angaben":"Sample design · fictitious details","Website von":"Website by","Besuchen Sie unsere Website":"Visit our website",
 "Schnellzugriff":"Quick access","Anrufen":"Call","Platte":"Platter","Route":"Directions",
 
-"Geschlossen":"Closed","Kontakt":"Contact","Öffnungszeiten":"Opening hours","Rechtliches":"Legal","Impressum":"Legal notice","Datenschutz":"Privacy policy","Mo":"Mo","Di":"Tu","Mi":"We","Do":"Th","Fr":"Fr","Sa":"Sa","So":"Su",
+"Geschlossen":"Closed","Zeiten auf Anfrage":"Hours on request","Kontakt":"Contact","Öffnungszeiten":"Opening hours","Rechtliches":"Legal","Impressum":"Legal notice","Datenschutz":"Privacy policy","Mo":"Mo","Di":"Tu","Mi":"We","Do":"Th","Fr":"Fr","Sa":"Sa","So":"Su",
 "Geflämmter Lachs, Avocado, Teriyaki · 2 Stück":"Flamed salmon, avocado, teriyaki · 2 pieces",
 "Crevette in Tempura, aussen Thunfisch & Tobiko · 8 Stück":"Tempura prawn, topped with tuna & tobiko · 8 pieces",
 "Crevette in Tempura, aussen Avocado, Teriyaki · 8 Stück":"Tempura prawn, topped with avocado & teriyaki · 8 pieces",
